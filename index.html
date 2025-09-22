@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مدل شهر - واقعیت افزوده</title>
+    <style>
+        body { font-family: sans-serif; text-align: center; padding: 20px; background: #f0f0f0; }
+        .container { max-width: 400px; margin: 50px auto; background: white; padding: 30px; border-radius: 15px; }
+        .error { background: #ffebee; color: #c62828; padding: 15px; border-radius: 10px; margin: 15px 0; display: none; }
+        .success { background: #e8f5e8; color: #2e7d32; padding: 15px; border-radius: 10px; margin: 15px 0; display: none; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🏙️ مدل شهر</h1>
+        
+        <div id="errorMessage" class="error"></div>
+        <div id="successMessage" class="success">فایل قابل نمایش است</div>
+        
+        <div class="qr-code">
+            <img id="qrImage" width="200" height="200" alt="QR Code">
+        </div>
+        
+        <a id="arLink" class="ar-button" style="display: block; background: #007bff; color: white; padding: 15px; border-radius: 10px; text-decoration: none; margin: 20px 0;">
+            🚀 مشاهده در واقعیت افزوده
+        </a>
+
+        <button onclick="testModel()" style="background: #28a745; color: white; border: none; padding: 10px 20px; border-radius: 5px; margin: 10px;">
+            تست فایل GLB
+        </button>
+    </div>
+
+    <script>
+        const modelUrl = window.location.origin + '/model.glb';
+        const errorDiv = document.getElementById('errorMessage');
+        const successDiv = document.getElementById('successMessage');
+
+        // تست سلامت فایل
+        async function testModel() {
+            try {
+                const response = await fetch(modelUrl);
+                if (!response.ok) throw new Error('فایل پیدا نشد (404)');
+                
+                const blob = await response.blob();
+                const sizeMB = (blob.size / (1024*1024)).toFixed(1);
+                
+                if (blob.size > 50000000) {
+                    showError(`حجم فایل بسیار بزرگ است (${sizeMB}MB). حداکثر مجاز: 50MB`);
+                } else if (blob.size === 0) {
+                    showError('فایل خالی است یا آسیب دیده');
+                } else {
+                    showSuccess(`فایل سالم است (${sizeMB}MB)`);
+                    setupARLink();
+                }
+            } catch (error) {
+                showError('خطا در بارگذاری فایل: ' + error.message);
+            }
+        }
+
+        function setupARLink() {
+            const arLink = document.getElementById('arLink');
+            arLink.href = `intent://arvr.google.com/scene-viewer/1.0?file=${modelUrl}&mode=ar_only#Intent;scheme=https;package=com.google.ar.core;action=android.intent.action.VIEW;end;`;
+            
+            const qrImage = document.getElementById('qrImage');
+            qrImage.src = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${modelUrl}`;
+        }
+
+        function showError(message) {
+            errorDiv.style.display = 'block';
+            successDiv.style.display = 'none';
+            errorDiv.textContent = message;
+        }
+
+        function showSuccess(message) {
+            successDiv.style.display = 'block';
+            errorDiv.style.display = 'none';
+            successDiv.textContent = message;
+        }
+
+        // تست خودکار هنگام لود صفحه
+        window.addEventListener('load', testModel);
+    </script>
+</body>
+</html>
